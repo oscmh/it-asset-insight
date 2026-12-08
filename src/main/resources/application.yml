@@ -1,0 +1,28 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: it-asset-insight
+  profiles:
+    default: local
+  datasource:
+    url: jdbc:h2:mem:assetinsight;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+copilot:
+  studio:
+    endpoint: ${COPILOT_STUDIO_ENDPOINT:}
+    bearer-token: ${COPILOT_STUDIO_BEARER_TOKEN:}

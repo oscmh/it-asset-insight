@@ -1,0 +1,29 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: asset_insight
+      MYSQL_USER: asset_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-change-me}
+    ports: ["3306:3306"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uasset_app", "-p${DB_PASSWORD:-change-me}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: jdbc:mysql://db:3306/asset_insight?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: asset_app
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      COPILOT_STUDIO_ENDPOINT: ${COPILOT_STUDIO_ENDPOINT:-}
+      COPILOT_STUDIO_BEARER_TOKEN: ${COPILOT_STUDIO_BEARER_TOKEN:-}
+    ports: ["8080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  mysql-data:
